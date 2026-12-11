@@ -50,9 +50,11 @@ No hay pagos ni una ruta pública para cambiar roles. El acceso de administrador
 de usuario del encabezado de Explorar.
 
 ### `POST /resolve`
+
 Cuerpo `application/json` (máx. 4 KB): `{ "url": "https://www.youtube.com/watch?v=..." }`
 
 Respuesta `200`:
+
 ```json
 {
   "id": "abc123",
@@ -61,19 +63,38 @@ Respuesta `200`:
   "thumbnail": "https://...",
   "duration": 212,
   "formats": [
-    { "id": "h480", "mediaType": "video", "height": 480, "quality": "480p", "sizeBytes": 25000000, "mime": "video/mp4", "ext": "mp4",
-      "hasAudio": true, "mode": "proxy", "url": "https://tu-backend/download?t=<token>" }
+    {
+      "id": "h480",
+      "mediaType": "video",
+      "height": 480,
+      "quality": "480p",
+      "sizeBytes": 25000000,
+      "mime": "video/mp4",
+      "ext": "mp4",
+      "hasAudio": true,
+      "mode": "proxy",
+      "url": "https://tu-backend/download?t=<token>"
+    }
   ],
   "lockedFormats": [
     { "id": "h720", "mediaType": "video", "height": 720, "quality": "720p", "sizeBytes": 50000000 },
-    { "id": "audio-mp3-320", "mediaType": "audio", "height": null, "bitrate": 320, "quality": "MP3 · 320 kbps",
-      "sizeBytes": 8500000, "ext": "mp3" }
+    {
+      "id": "audio-mp3-320",
+      "mediaType": "audio",
+      "height": null,
+      "bitrate": 320,
+      "quality": "MP3 · 320 kbps",
+      "sizeBytes": 8500000,
+      "ext": "mp3"
+    }
   ]
 }
 ```
+
 `formats` contiene opciones descargables para el plan actual; `lockedFormats` contiene solo metadatos de opciones Premium para que la app pueda mostrarlas deshabilitadas. Los elementos bloqueados no incluyen URL ni token de descarga. Si el usuario no tiene ninguna opción descargable, `formats` puede estar vacío siempre que haya opciones en `lockedFormats`. Solo se listan resoluciones que el contenido **realmente tiene**. Si no hay una pista de audio disponible, no se ofrecen formatos de audio.
 
 ### `GET /download?t=<token>`
+
 Token firmado (HMAC-SHA256), válido 15 min. Responde video MP4 o audio MP3/M4A en streaming.
 No hay `Content-Length`: se envía `X-Estimated-Size` y la app calcula el progreso con el tamaño estimado.
 **No admite reanudación**: si se corta, la app reinicia esa descarga.
@@ -111,33 +132,34 @@ nunca el archivo ni su URI.
 
 ### Permisos por plan
 
-| Permiso | FREE | PREMIUM / ADMIN |
-|---|---|---|
-| YouTube, Instagram y Facebook | Sí | Sí |
-| TikTok (solo exportación oficial de publicaciones propias) | Sí | Sí |
-| Estados de WhatsApp | No | Sí |
-| Resolución de video | Hasta 480p | Todas las que ofrezca el extractor |
-| Audio | Hasta 192 kbps | Todas las que ofrezca el extractor |
+| Permiso                                                    | FREE           | PREMIUM / ADMIN                    |
+| ---------------------------------------------------------- | -------------- | ---------------------------------- |
+| YouTube, Instagram y Facebook                              | Sí             | Sí                                 |
+| TikTok (solo exportación oficial de publicaciones propias) | Sí             | Sí                                 |
+| Estados de WhatsApp                                        | No             | Sí                                 |
+| Resolución de video                                        | Hasta 480p     | Todas las que ofrezca el extractor |
+| Audio                                                      | Hasta 192 kbps | Todas las que ofrezca el extractor |
 
 El backend informa las opciones superiores como metadatos bloqueados, pero solo emite tokens para las
 descargables. Vuelve a validar el plan al usar un token y al registrar una descarga. Cambiar el rol en la
 base se refleja al siguiente acceso autenticado.
 
 ### Errores
+
 `{ "error": { "code": "...", "message": "..." } }`
 
-| Código | HTTP | Significado |
-|---|---|---|
-| `INVALID_URL` | 400 | Enlace mal formado, no https, con credenciales, IP o puerto raro |
-| `UNSUPPORTED_PLATFORM` | 400 | Dominio fuera de la allowlist |
-| `INVALID_TOKEN` | 401 | Token inválido o vencido |
-| `PRIVATE_CONTENT` | 403 | Privado / requiere iniciar sesión |
-| `NOT_AVAILABLE` | 404 | Eliminado o no existe |
-| `PAYLOAD_TOO_LARGE` | 413 | Cuerpo demasiado grande |
-| `DRM_PROTECTED` | 422 | Contenido con DRM (no se procesa) |
-| `RATE_LIMITED` | 429 | Límite por IP o servidor ocupado |
-| `RESOLVER_DOWN` | 502 | El extractor falló (la plataforma cambió o bloqueó al servidor) |
-| `TIMEOUT` | 504 | El extractor tardó demasiado |
+| Código                 | HTTP | Significado                                                      |
+| ---------------------- | ---- | ---------------------------------------------------------------- |
+| `INVALID_URL`          | 400  | Enlace mal formado, no https, con credenciales, IP o puerto raro |
+| `UNSUPPORTED_PLATFORM` | 400  | Dominio fuera de la allowlist                                    |
+| `INVALID_TOKEN`        | 401  | Token inválido o vencido                                         |
+| `PRIVATE_CONTENT`      | 403  | Privado / requiere iniciar sesión                                |
+| `NOT_AVAILABLE`        | 404  | Eliminado o no existe                                            |
+| `PAYLOAD_TOO_LARGE`    | 413  | Cuerpo demasiado grande                                          |
+| `DRM_PROTECTED`        | 422  | Contenido con DRM (no se procesa)                                |
+| `RATE_LIMITED`         | 429  | Límite por IP o servidor ocupado                                 |
+| `RESOLVER_DOWN`        | 502  | El extractor falló (la plataforma cambió o bloqueó al servidor)  |
+| `TIMEOUT`              | 504  | El extractor tardó demasiado                                     |
 
 ## Correr en local (para probar)
 
@@ -184,14 +206,18 @@ Para desarrollar una migración usa `npm run db:migrate:dev`. Tests (usan persis
 necesitan PostgreSQL, `yt-dlp` ni `ffmpeg`): `npm test`.
 
 ### Conectar la app
+
 En el `.env` de la raíz, cambia los valores:
+
 ```
 EXPO_PUBLIC_PROVIDER=real
 EXPO_PUBLIC_RESOLVER_URL=http://192.168.1.20:8787
 ```
+
 Reemplaza `192.168.1.20` por la IP LAN de la PC donde corre el backend y usa esa misma dirección en `PUBLIC_URL` dentro de `backend/.env`. No uses `localhost` desde un teléfono: apuntaría al propio teléfono. Con Expo Go se permite `http://` en desarrollo; para producción usa **HTTPS**.
 
 ## Seguridad ya incluida
+
 - Allowlist estricta de dominios, solo https, sin IPs ni puertos (defensa SSRF).
 - Identidad por instalación: credencial aleatoria en el teléfono y hash en la tabla de dispositivos.
 - Autorización por plan comprobada en el servidor; propiedad de descargas comprobada al actualizarlas.
@@ -205,6 +231,7 @@ Reemplaza `192.168.1.20` por la IP LAN de la PC donde corre el backend y usa esa
 - Logs mínimos: método, ruta (sin token) y estado. **Nunca** enlaces ni IPs.
 
 ## Pendiente para la Parte 3 (no está resuelto aquí)
+
 - Rotación/revocación de credenciales de instalación y tokens de acceso de corta vida. Actualmente se usa
   como Bearer la credencial aleatoria persistente en SecureStore; poner Cloudflare/WAF delante del servicio.
 - Protección DNS-rebinding con firewall de salida.
@@ -238,6 +265,7 @@ Protege el acceso directo a la base; no se debe exponer una ruta de administraci
 los roles no implican cobros: la integración de pagos queda fuera del alcance actual.
 
 ## Migración del historial a SQLite
+
 Hoy el historial vive en AsyncStorage (zustand persist). Si supera unos miles de registros, migrar a `expo-sqlite`
 con una tabla `history(id TEXT PRIMARY KEY, page_url TEXT, platform TEXT, title TEXT, thumbnail TEXT, duration REAL,
 quality TEXT, status TEXT, error TEXT, size_bytes INTEGER, created_at INTEGER, asset_id TEXT, file_path TEXT)`

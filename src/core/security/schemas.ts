@@ -29,15 +29,17 @@ export const formatSchema = z.object({
   mode: z.enum(['direct', 'proxy']).default('direct'),
 });
 
-export const resolveResultSchema = z.object({
-  id: z.string().min(1).max(128),
-  platform: z.enum(['youtube', 'facebook', 'tiktok', 'instagram']),
-  title: z.string().max(300),
-  thumbnail: z.string().max(2048).nullish(),
-  duration: z.number().nonnegative().nullish(),
-  formats: z.array(formatSchema).max(30),
-  lockedFormats: z.array(lockedFormatSchema).max(30).optional(),
-}).refine((result) => result.formats.length > 0 || (result.lockedFormats?.length ?? 0) > 0);
+export const resolveResultSchema = z
+  .object({
+    id: z.string().min(1).max(128),
+    platform: z.enum(['youtube', 'facebook', 'tiktok', 'instagram']),
+    title: z.string().max(300),
+    thumbnail: z.string().max(2048).nullish(),
+    duration: z.number().nonnegative().nullish(),
+    formats: z.array(formatSchema).max(30),
+    lockedFormats: z.array(lockedFormatSchema).max(30).optional(),
+  })
+  .refine((result) => result.formats.length > 0 || (result.lockedFormats?.length ?? 0) > 0);
 
 export const accountResponseSchema = z.object({
   userId: z.string().uuid(),
@@ -62,22 +64,26 @@ const tiktokMediaDomains = [
   'ibytedtos.com',
 ];
 
-const tiktokDownloadUrlSchema = z.string().url().max(8192).refine((value) => {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === 'https:' &&
-      !url.username &&
-      !url.password &&
-      !url.port &&
-      tiktokMediaDomains.some(
-        (domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`),
-      )
-    );
-  } catch {
-    return false;
-  }
-});
+const tiktokDownloadUrlSchema = z
+  .string()
+  .url()
+  .max(8192)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return (
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password &&
+        !url.port &&
+        tiktokMediaDomains.some(
+          (domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`),
+        )
+      );
+    } catch {
+      return false;
+    }
+  });
 
 function isTikTokAuthorizationUrl(value: string) {
   try {
@@ -100,20 +106,25 @@ export const tiktokAuthorizationSchema = z.object({
 });
 
 export const tiktokExportStatusSchema = z.object({
-  requestId: z.string().regex(/^\d{1,32}$/).nullable(),
+  requestId: z
+    .string()
+    .regex(/^\d{1,32}$/)
+    .nullable(),
   status: z.enum(['pending', 'downloading', 'expired', 'cancelled']).nullable(),
 });
 
 export const tiktokVideosSchema = z.object({
-  videos: z.array(
-    z.object({
-      id: z.string().min(1).max(64),
-      title: z.string().min(1).max(200),
-      createdAt: z.string().nullable(),
-      downloadUrl: tiktokDownloadUrlSchema,
-      grant: z.string().min(1).max(4096),
-    }),
-  ).max(1000),
+  videos: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        title: z.string().min(1).max(200),
+        createdAt: z.string().nullable(),
+        downloadUrl: tiktokDownloadUrlSchema,
+        grant: z.string().min(1).max(4096),
+      }),
+    )
+    .max(1000),
 });
 
 export function parseAccountResponse(data) {

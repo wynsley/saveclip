@@ -2,10 +2,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
 
 import { AppError, toAppError } from '@/core/api/errors';
-import {
-  beginDownloadActivity,
-  finishDownloadActivityQuietly,
-} from '@/core/api/downloadActivity';
+import { beginDownloadActivity, finishDownloadActivityQuietly } from '@/core/api/downloadActivity';
 import { withRetry } from '@/core/api/retry';
 import { ALLOWED_MIME_PREFIXES, LIMITS } from '@/core/config/limits';
 import { getMediaPermission } from '@/core/permissions';
@@ -71,7 +68,10 @@ function enqueue({ pageUrl, info, format, albumName, tiktokGrant = null }) {
 
   const id = `${String(info.id)
     .replace(/[^\w-]/g, '')
-    .slice(0, 30)}-${format.mediaType ?? 'video'}-${format.height ?? format.bitrate ?? 'x'}-${Date.now().toString(36)}`;
+    .slice(
+      0,
+      30,
+    )}-${format.mediaType ?? 'video'}-${format.height ?? format.bitrate ?? 'x'}-${Date.now().toString(36)}`;
   queue().add({
     id,
     pageUrl,

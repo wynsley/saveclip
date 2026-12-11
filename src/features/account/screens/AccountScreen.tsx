@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { InteractionManager, Linking, TextInput, View } from 'react-native';
+import { Linking, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 import { toAppError, userMessage } from '@/core/api/errors';
@@ -71,10 +71,10 @@ export function AccountScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!configured) return undefined;
-      const task = InteractionManager.runAfterInteractions(() => {
+      const task = requestAnimationFrame(() => {
         void loadTikTok();
       });
-      return () => task.cancel();
+      return () => cancelAnimationFrame(task);
     }, [configured, loadTikTok]),
   );
 
@@ -138,7 +138,8 @@ export function AccountScreen() {
         <Card className="mb-4 gap-4">
           <Text variant="heading">Exportar tus videos de TikTok</Text>
           <Text variant="caption" tone="muted">
-            Solo se muestran publicaciones de la cuenta que autorices mediante la exportación oficial de TikTok.
+            Solo se muestran publicaciones de la cuenta que autorices mediante la exportación
+            oficial de TikTok.
           </Text>
           {tiktokConnection?.connected ? (
             <Text>Cuenta de TikTok conectada.</Text>
@@ -174,7 +175,10 @@ export function AccountScreen() {
                 </Text>
               ) : null}
               {tiktokVideos.map((video) => (
-                <View key={video.id} className="gap-2 rounded-xl border border-outline p-3 dark:border-outline-dark">
+                <View
+                  key={video.id}
+                  className="gap-2 rounded-xl border border-outline p-3 dark:border-outline-dark"
+                >
                   <Text numberOfLines={2}>{video.title}</Text>
                   <Button
                     label="Descargar video propio"
@@ -194,7 +198,12 @@ export function AccountScreen() {
           <>
             <Text>Sesión de administrador activa.</Text>
             {account.error ? <Text tone="error">{account.error}</Text> : null}
-            <Button label="Cerrar sesión" variant="outlined" loading={busy} onPress={() => void account.logout()} />
+            <Button
+              label="Cerrar sesión"
+              variant="outlined"
+              loading={busy}
+              onPress={() => void account.logout()}
+            />
           </>
         ) : (
           <>

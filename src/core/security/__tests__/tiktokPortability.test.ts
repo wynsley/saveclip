@@ -1,7 +1,4 @@
-import {
-  tiktokAuthorizationSchema,
-  tiktokVideosSchema,
-} from '../schemas';
+import { tiktokAuthorizationSchema, tiktokVideosSchema } from '../schemas';
 
 describe('TikTok portability responses', () => {
   it('accepts only official TikTok authorization URLs', () => {
